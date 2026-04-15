@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>R Language Deep Dive | Comprehensive Guide with Examples</title>
+    <!-- Google Fonts & Font Awesome for clean typography and icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f9fafc;
+            color: #1e293b;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* modern gradient accent */
+        :root {
+            --primary: #276dc2;
+            --primary-dark: #1e4a76;
+            --accent: #2c7da0;
+            --code-bg: #1e293b;
+            --code-fg: #e2e8f0;
+            --card-bg: #ffffff;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* header / hero */
+        .hero {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1b4a6e 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+        }
+        .hero h1 i {
+            margin-right: 12px;
+            color: #ffd966;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        /* section styling */
+        .section {
+            margin-bottom: 4rem;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid var(--primary);
+            padding-left: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        /* cards grid for components */
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .comp-card {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+        }
+        .comp-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background: #f1f5f9;
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .card-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .code-block {
+            background: var(--code-bg);
+            color: var(--code-fg);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 1rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .example-out {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-top: 0.75rem;
+            font-family: monospace;
+        }
+        .btn-copy {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.8rem;
+            float: right;
+            transition: color 0.2s;
+        }
+        .btn-copy:hover {
+            color: var(--primary);
+        }
+        hr {
+            margin: 2rem 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem 0;
+            color: #64748b;
+            border-top: 1px solid var(--border-light);
+        }
+        @media (max-width: 700px) {
+            .hero h1 { font-size: 2rem; }
+            .container { padding: 1rem; }
+            .section-title { font-size: 1.6rem; }
+        }
+        .topic-demo {
+            margin-top: 1rem;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 1rem;
+        }
+        .note {
+            background: #eef2ff;
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- INTRODUCTION SECTION -->
+    <div class="hero">
+        <h1><i class="fab fa-r-project"></i> The R Language</h1>
+        <p>Statistical computing, data analysis, and visualization — an open-source powerhouse trusted by data scientists, statisticians, and researchers worldwide.</p>
+        <div class="badge"><i class="fas fa-chart-line"></i>  Data Science | <i class="fas fa-chart-bar"></i> Graphics | <i class="fas fa-brain"></i> Machine Learning</div>
+    </div>
+
+    <!-- Detailed Introduction block -->
+    <div class="section">
+        <div class="section-title">
+            <i class="fas fa-info-circle"></i>
+            <span>Introduction to R</span>
+        </div>
+        <div style="background: white; border-radius: 1.5rem; padding: 1.8rem; border: 1px solid var(--border-light);">
+            <p style="margin-bottom: 1rem; font-size: 1.05rem;"><strong>R</strong> is both a language and an environment for statistical computing and graphics. Developed by Ross Ihaka and Robert Gentleman in 1993, R has evolved into a comprehensive ecosystem with thousands of packages (CRAN, Bioconductor). It excels at data manipulation, statistical modeling, and creating publication-quality visualizations.</p>
+            <p style="margin-bottom: 1rem;"><strong>Key strengths:</strong> expressive syntax, vectorized operations, advanced plotting with <code>ggplot2</code>, powerful data wrangling (<code>dplyr</code>, <code>data.table</code>), and seamless integration with C/C++/Python. From academic research to enterprise analytics, R empowers reproducible workflows and interactive dashboards (Shiny).</p>
+            <div class="note"><i class="fas fa-lightbulb"></i> <strong>Did you know?</strong> R is named after the first letters of its creators — and partly as a play on the name 'S' (a statistical language). Over 2 million users and 18,000+ packages available on CRAN.</div>
+        </div>
+    </div>
+
+    <!-- COMPONENTS OF R LANGUAGE (Core building blocks) -->
+    <div class="section">
+        <div class="section-title">
+            <i class="fas fa-cubes"></i>
+            <span>Core Components of R</span>
+        </div>
+        <div class="components-grid">
+            <!-- Component 1: Vectors -->
+            <div class="comp-card">
+                <div class="card-header"><h3><i class="fas fa-layer-group"></i> Vectors</h3></div>
+                <div class="card-body">
+                    <p>Fundamental data structure — ordered collection of same-type elements (numeric, character, logical). R is vectorized, meaning operations apply to entire vectors efficiently.</p>
+                    <div class="code-block" id="vec-code"># Creating numeric vector
+scores <- c(85, 92, 78, 96, 88)
+print(scores)
+# Vectorized operation
+scores_plus_bonus <- scores + 5
+cat("After bonus:", scores_plus_bonus)</div>
+                    <button class="btn-copy" data-code="vec-code"><i class="far fa-copy"></i> Copy</button>
+                    <div class="example-out"><strong>📊 Output:</strong> [1] 85 92 78 96 88 <br> After bonus: 90 97 83 101 93</div>
+                </div>
+            </div>
+            <!-- Component 2: Matrices -->
+            <div class="comp-card">
+                <div class="card-header"><h3><i class="fas fa-table"></i> Matrices</h3></div>
+                <div class="card-body">
+                    <p>2-dimensional rectangular data with same atomic type. Row and column operations, linear algebra foundation.</p>
+                    <div class="code-block" id="mat-code"># 3x3 matrix
+mat <- matrix(1:9, nrow=3, byrow=TRUE)
+rownames(mat) <- c("A","B","C")
+colnames(mat) <- c("X","Y","Z")
+print(mat)
+# Matrix transpose
+t(mat)</div>
+                    <button class="btn-copy" data-code="mat-code"><i class="far fa-copy"></i> Copy</button>
+                    <div class="example-out"><strong>🧮 Matrix:</strong> <br>   X Y Z<br>A 1 2 3<br>B 4 5 6<br>C 7 8 9<br><strong>Transpose:</strong> 1 4 7; 2 5 8; 3 6 9</div>
+                </div>
+            </div>
+            <!-- Component 3: Data Frames -->
+            <div class="comp-card">
+                <div class="card-header"><h3><i class="fas fa-database"></i> Data Frames</h3></div>
+                <div class="card-body">
+                    <p>Tabular data (like SQL table or Excel) — columns can be different types. Most essential structure for data analysis.</p>
+                    <div class="code-block" id="df-code">df <- data.frame(
+  Name = c("Alice", "Bob", "Charlie"),
+  Age = c(25, 32, 28),
+  Score = c(88, 91, 85)
+)
+summary(df)
+df$Pass <- df$Score > 80</div>
+                    <button class="btn-copy" data-code="df-code"><i class="far fa-copy"></i> Copy</button>
+                    <div class="example-out"><strong>📋 Data Frame preview:</strong><br> Name    Age Score Pass<br> Alice   25   88  TRUE<br> Bob     32   91  TRUE<br> Charlie 28   85  TRUE</div>
+                </div>
+            </div>
+            <!-- Component 4: Lists -->
+            <div class="comp-card">
+                <div class="card-header"><h3><i class="fas fa-list-ul"></i> Lists</h3></div>
+                <div class="card-body">
+                    <p>Generic vector that can hold any R object (vectors, matrices, functions, even other lists). Extremely flexible.</p>
+                    <div class="code-block" id="list-code">my_list <- list(
+  name = "Project",
+  stats = c(3.2, 5.6, 2.1),
+  model = lm(mpg ~ wt, data = mtcars)
+)
+my_list$stats[2]</div>
+                    <button class="btn-copy" data-code="list-code"><i class="far fa-copy"></i> Copy</button>
+                    <div class="example-out"><strong>📦 Access list element:</strong> my_list$stats[2] → 5.6</div>
+                </div>
+            </div>
+            <!-- Component 5: Functions -->
+            <div class="comp-card">
+                <div class="card-header"><h3><i class="fas fa-code"></i> Functions</h3></div>
+                <div class="card-body">
+                    <p>First-class objects in R — you can assign, pass, and return functions. Create reusable logic.</p>
+                    <div class="code-block" id="func-code"># define function to calculate mean of squares
+mean_squares <- function(x) {
+  mean(x^2)
+}
+values <- c(2, 4, 6)
+mean_squares(values)</div>
+                    <button class="btn-copy" data-code="func-code"><i class="far fa-copy"></i> Copy</button>
+                    <div class="example-out"><strong>⚙️ Output:</strong> mean of squares (2^2=4,4^2=16,6^2=36) → (4+16+36)/3 = 18.66667</div>
+                </div>
+            </div>
+            <!-- Component 6: Factors -->
+            <div class="comp-card">
+                <div class="card-header"><h3><i class="fas fa-tags"></i> Factors</h3></div>
+                <div class="card-body">
+                    <p>Used to represent categorical data (levels). Essential for statistical modeling (ANOVA, regression).</p>
+                    <div class="code-block" id="fact-code">gender <- factor(c("M", "F", "F", "M", "F"),
+                 levels = c("M", "F"))
+table(gender)
+levels(gender)</div>
+                    <button class="btn-copy" data-code="fact-code"><i class="far fa-copy"></i> Copy</button>
+                    <div class="example-out"><strong>🏷️ Factor summary:</strong> M:2, F:3 ; Levels: "M" "F"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXAMPLES SECTION: Detailed examples for each key topic (data manipulation, visualization, stats) -->
+    <div class="section">
+        <div class="section-title">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Practical Examples: Data Wrangling, Visualization & Statistics</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Example 1: dplyr data manipulation -->
+            <div style="background: white; border-radius: 1.5rem; border: 1px solid var(--border-light); padding: 1.5rem;">
+                <h3 style="margin-bottom: 0.5rem;"><i class="fas fa-filter"></i> 1. Data Wrangling with dplyr (tidyverse)</h3>
+                <p>Powerful grammar of data manipulation: <code>filter()</code>, <code>mutate()</code>, <code>summarise()</code>, <code>group_by()</code>.</p>
+                <div class="code-block" id="dplyr-ex">library(dplyr)
+# built-in iris dataset
+iris %>% 
+  filter(Species == "setosa") %>%
+  mutate(Petal.Area = Petal.Length * Petal.Width) %>%
+  group_by(Species) %>%
+  summarise(avg_area = mean(Petal.Area), count = n())</div>
+                <button class="btn-copy" data-code="dplyr-ex"><i class="far fa-copy"></i> Copy</button>
+                <div class="example-out"><strong>🌸 Result (Setosa only):</strong> avg_area ≈ 0.236, count = 50. Demonstrates tidy chaining and summary.</div>
+            </div>
+            
+            <!-- Example 2: ggplot2 visualization -->
+            <div style="background: white; border-radius: 1.5rem; border: 1px solid var(--border-light); padding: 1.5rem;">
+                <h3><i class="fas fa-chart-scatter"></i> 2. Publication-Quality Graphics with ggplot2</h3>
+                <p>Grammar of Graphics — layers, aesthetics, scales, themes. Create stunning plots.</p>
+                <div class="code-block" id="ggplot-ex">library(ggplot2)
+ggplot(mtcars, aes(x = wt, y = mpg, color = factor(cyl))) +
+  geom_point(size = 3, alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "Fuel Efficiency vs Weight", 
+       x = "Weight (1000 lbs)", y = "Miles per Gallon") +
+  theme_minimal()</div>
+                <button class="btn-copy" data-code="ggplot-ex"><i class="far fa-copy"></i> Copy</button>
+                <div class="example-out"><strong>📈 Visualization Insight:</strong> Scatter plot with regression lines per cylinder group — shows heavier cars have lower mpg, with cylinder effect. (Actual plot renders in RStudio)</div>
+            </div>
+            
+            <!-- Example 3: Statistical Modeling -->
+            <div style="background: white; border-radius: 1.5rem; border: 1px solid var(--border-light); padding: 1.5rem;">
+                <h3><i class="fas fa-chart-line"></i> 3. Linear Regression & Model Summary</h3>
+                <p>Fit statistical models, extract coefficients, diagnostics, predictions.</p>
+                <div class="code-block" id="stats-ex"># Linear model using mtcars
+model <- lm(mpg ~ hp + wt, data = mtcars)
+summary(model)
+# Prediction for new car
+new_car <- data.frame(hp = 150, wt = 3.2)
+predict(model, new_car)</div>
+                <button class="btn-copy" data-code="stats-ex"><i class="far fa-copy"></i> Copy</button>
+                <div class="example-out"><strong>📉 Model R-squared:</strong> ~0.8268, hp and wt both significant. Prediction: mpg ≈ 20.1 for hp=150, wt=3.2.</div>
+            </div>
+
+            <!-- Example 4: Advanced Control Flow and Apply family -->
+            <div style="background: white; border-radius: 1.5rem; border: 1px solid var(--border-light); padding: 1.5rem;">
+                <h3><i class="fas fa-random"></i> 4. Loops & Vectorization: apply family</h3>
+                <p>R's apply functions replace explicit loops for efficient iteration.</p>
+                <div class="code-block" id="apply-ex"># lapply on list
+num_list <- list(a = 1:5, b = 6:10, c = 11:15)
+lapply(num_list, mean)   # returns list of means
+# sapply simplifies to vector
+sapply(num_list, sd)</div>
+                <button class="btn-copy" data-code="apply-ex"><i class="far fa-copy"></i> Copy</button>
+                <div class="example-out"><strong>🎯 Output:</strong> Means: a=3, b=8, c=13. Standard deviations: a=1.58, b=1.58, c=1.58</div>
+            </div>
+            
+            <!-- Example 5: Base R plotting (quick visualization) -->
+            <div style="background: white; border-radius: 1.5rem; border: 1px solid var(--border-light); padding: 1.5rem;">
+                <h3><i class="fas fa-chart-simple"></i> 5. Base R Graphics — Histogram & Boxplot</h3>
+                <p>R's native graphics system for quick exploratory analysis.</p>
+                <div class="code-block" id="baseplot">par(mfrow = c(1,2))
+hist(iris$Sepal.Length, col="skyblue", main="Sepal Length")
+boxplot(Petal.Width ~ Species, data=iris, col="lightgreen", 
+        main="Petal Width by Species")</div>
+                <button class="btn-copy" data-code="baseplot"><i class="far fa-copy"></i> Copy</button>
+                <div class="example-out"><strong>📊 Insight:</strong> Histogram shows distribution shape; boxplot reveals that setosa has smallest petal width, virginica largest.</div>
+            </div>
+
+            <!-- Example 6: Data Import / Export -->
+            <div style="background: white; border-radius: 1.5rem; border: 1px solid var(--border-light); padding: 1.5rem;">
+                <h3><i class="fas fa-file-csv"></i> 6. Reading & Writing Data (CSV, Excel)</h3>
+                <p>Seamless data I/O with base R and readr/readxl packages.</p>
+                <div class="code-block" id="io-ex"># Write a dummy dataframe to temp file
+df_temp <- data.frame(ID=1:3, Value=c(12.5, 8.2, 15.1))
+write.csv(df_temp, "example_data.csv", row.names=FALSE)
+# read it back
+imported <- read.csv("example_data.csv")
+head(imported)
+# file.remove("example_data.csv") # cleanup</div>
+                <button class="btn-copy" data-code="io-ex"><i class="far fa-copy"></i> Copy</button>
+                <div class="example-out"><strong>💾 I/O demo:</strong> Writes CSV, reads it back; imported data matches original. R also supports Excel, JSON, databases.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bonus: R Shiny / Interactive component mention -->
+    <div class="section">
+        <div class="section-title">
+            <i class="fas fa-globe"></i>
+            <span>Interactive Dashboards with Shiny</span>
+        </div>
+        <div style="background: linear-gradient(120deg, #f0f9ff, #ffffff); border-radius: 1.5rem; padding: 1.8rem; border: 1px solid #b9e0f0;">
+            <p style="margin-bottom: 0.75rem;"><strong>Shiny</strong> is an R package to build interactive web apps directly from R. No JavaScript required — create dashboards, data explorers, and reporting tools.</p>
+            <div class="code-block" id="shiny-mini">library(shiny)
+ui <- fluidPage("Hello R!", sliderInput("n", "Observations", 1, 100, 50))
+server <- function(input, output) { }
+shinyApp(ui, server)</div>
+            <button class="btn-copy" data-code="shiny-mini"><i class="far fa-copy"></i> Copy</button>
+            <div class="note"><i class="fas fa-rocket"></i> With Shiny, you can turn your R analyses into interactive web applications, deployed on servers or shinyapps.io.</div>
+        </div>
+    </div>
+
+    <!-- R Resources Footer -->
+    <footer>
+        <p><i class="fab fa-r-project"></i> R Language — Comprehensive Guide | <strong>#RStats</strong> | Packages: CRAN, Tidyverse, data.table, caret, ggplot2</p>
+        <p style="margin-top: 0.5rem;">© 2025 Interactive R Reference | Explore endless possibilities in data science</p>
+    </footer>
+</div>
+
+<!-- JavaScript: copy functionality and interactive console-like feel -->
+<script>
+    document.querySelectorAll('.btn-copy').forEach(button => {
+        button.addEventListener('click', function(e) {
+            const codeBlockId = this.getAttribute('data-code');
+            const codeElement = document.getElementById(codeBlockId);
+            if (codeElement) {
+                // Extract text content, preserving line breaks
+                let codeText = codeElement.innerText;
+                // fallback: copy to clipboard
+                navigator.clipboard.writeText(codeText).then(() => {
+                    // provide visual feedback
+                    const originalIcon = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(() => {
+                        this.innerHTML = originalIcon;
+                    }, 1500);
+                }).catch(err => {
+                    console.error('Copy failed:', err);
+                    alert('Unable to copy, please select manually');
+                });
+            }
+        });
+    });
+
+    // Additional smooth scrolling for internal anchors (if any)
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href').substring(1);
+            if (targetId) {
+                const target = document.getElementById(targetId);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
